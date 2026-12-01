@@ -510,7 +510,7 @@ legend{font-weight:600;font-size:14px;padding:0 6px}
     <div class="listhead">
       <div><h1>Admin</h1><p class="lede">Add, edit and delete questions. Saved questions appear for students straight away.</p></div>
       <div class="actions" id="adminHeaderActions" hidden>
-        <button class="btn" id="seedBtn" type="button">Load starter questions</button>
+        <button class="btn" id="seedBtn" type="button">Load 10 practice questions</button>
         <button class="btn" id="changePassBtn" type="button">Change password</button>
         <button class="btn pri" id="newQ" type="button">New question</button>
         <button class="btn" id="logoutBtn" type="button">Sign out</button>
@@ -967,7 +967,7 @@ function renderAdmin() {
   $('adminHeaderActions').hidden = !firebaseConfigured || !isAdmin;
   if (!isAdmin) $('changePassForm').hidden = true;
   if (!firebaseConfigured || !isAdmin) return;
-  $('seedBtn').hidden = order.length > 0;
+  $('seedBtn').hidden = STARTER_PROBLEMS.every(x => problems.has(x.id));
   $('aList').innerHTML = order.length ? order.map(id => { const p = problems.get(id); return `<div class="it${edit && edit.id === id ? ' on' : ''}"><button class="t" type="button" data-id="${esc(id)}">${esc(p.title)}</button><span class="diff ${esc(p.difficulty)}">${esc(p.difficulty)}</span></div>`; }).join('') : '<div class="it"><span class="hint">No questions yet. Fill in the form or click "Load starter questions".</span></div>';
   if (!edit) loadForm(blankQ());
 }
@@ -1054,43 +1054,200 @@ $('logoutBtn').addEventListener('click', async () => {
 
 const STARTER_PROBLEMS = [
   {
-    id: 'sum-of-two-numbers',
+    id: 'cube-individual-digit-multiply',
     p: {
-      title: 'Sum of Two Numbers',
+      title: 'Cube Individual Digit Multiply',
       difficulty: 'Easy',
       timeLimit: 2,
-      tags: ['Basics', 'Math'],
-      description: 'Given two integers `a` and `b` on separate lines, print their sum `a + b`.',
-      starter: 'a = int(input())\nb = int(input())\nprint(a + b)\n',
-      samples: [{ input: '3\n5', output: '8', explanation: '3 + 5 = 8' }]
+      tags: ['Functions', 'Math'],
+      description: 'The Council of Elders in the Kingdom of Numbers is choosing its next Royal Mathematician. Each contestant gets a number, cubes every digit of it, and multiplies those cubes together.\n\nWrite a function `multiply_cubes_of_digits(n)` that takes an integer, cubes each of its digits, and returns the product of those cubes.\n\n- **Input:** a single line with a non-negative integer `n`.\n- **Output:** the product of the cubes of all the digits of `n`.\n- **Note:** the driver code that reads input and prints the result is already in the editor. Only fill in the function.',
+      starter: 'def multiply_cubes_of_digits(n):\n    # write your code here\n    pass\n\n\nn = int(input())\n\n# Call the function and print the result\nresult = multiply_cubes_of_digits(n)\nprint(result)\n',
+      samples: [
+        { input: '123', output: '216', explanation: '1^3 * 2^3 * 3^3 = 1 * 8 * 27 = 216' },
+        { input: '5', output: '125', explanation: '5^3 = 125' }
+      ]
     },
-    hidden: [{ input: '0\n0', output: '0' }, { input: '-10\n25', output: '15' }, { input: '1000000\n2000000', output: '3000000' }]
+    hidden: [
+      { input: '0', output: '0' },
+      { input: '24', output: '512' },
+      { input: '105', output: '0' },
+      { input: '99', output: '531441' }
+    ]
   },
   {
-    id: 'reverse-words',
+    id: 'sum-of-elements-at-odd-indices-in-a-tuple',
     p: {
-      title: 'Reverse Words in a Sentence',
+      title: 'Sum of Elements at Odd Indices in a Tuple',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Tuples', 'Slicing'],
+      description: 'A sensor records hourly temperatures in a tuple. An analyst wants the sum of the readings stored at odd indices (`1, 3, 5, ...`, counting from `0`) to compare day and night patterns.\n\n- **Input:** one line of space-separated integers (the temperature readings).\n- **Output:** an integer, the sum of the elements at odd indices.\n- The tuple is never empty. A tuple with one element has only index `0`, so the answer is `0`.',
+      starter: '# write your code here...\n',
+      samples: [
+        { input: '10 20 30 40 50', output: '60', explanation: 'Indices 1 and 3 hold 20 and 40, so the sum is 60.' },
+        { input: '7', output: '0', explanation: 'Only index 0 exists, so the sum is 0.' }
+      ]
+    },
+    hidden: [
+      { input: '1 2', output: '2' },
+      { input: '-5 10 -3 20', output: '30' },
+      { input: '0 0 0 0', output: '0' }
+    ]
+  },
+  {
+    id: 'special-sale-final-price',
+    p: {
+      title: 'Special Sale Final Price',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Functions', 'Conditionals'],
+      description: 'An online store is running a sale. If a customer\'s purchase amount is more than 500 Rs, they get a 10% discount; otherwise there is no discount.\n\nComplete the function `final_price(amount)` so it returns the price after the discount:\n- `Discount = 10 / 100 * Amount`\n- `Final price = Amount - Discount`\n\n- **Input:** one line with a decimal number, the purchase amount.\n- **Output:** the final price, rounded to 1 decimal place.\n- **Note:** the code that reads input and prints the result is provided. Complete `final_price()`.',
+      starter: 'def final_price(amount):\n    # write your code here\n    pass\n\n\n# Taking input from the user\namount = float(input())\n\n# Calculate the final price after applying the discount\nresult = final_price(amount)\n\n# Print the result\nprint(result)\n',
+      samples: [
+        { input: '600', output: '540.0', explanation: '600 > 500, so 10% (60) is taken off: 540.0' },
+        { input: '450.5', output: '450.5', explanation: 'Not above 500, so no discount.' }
+      ]
+    },
+    hidden: [
+      { input: '500', output: '500.0' },
+      { input: '800', output: '720.0' },
+      { input: '1000', output: '900.0' },
+      { input: '99.9', output: '99.9' }
+    ]
+  },
+  {
+    id: 'vowel-shift-challenge',
+    p: {
+      title: 'Vowel Shift Challenge',
       difficulty: 'Easy',
       timeLimit: 2,
       tags: ['Strings'],
-      description: 'Given a line of space-separated words, print the words in **reverse order** separated by single spaces.',
-      starter: 'words = input().split()\n# Print the reversed words\n',
-      samples: [{ input: 'hello world python', output: 'python world hello', explanation: 'Reversing word order gives python world hello.' }]
+      description: 'You are a codebreaker on a secret project. To encode a message, replace every vowel with the next letter of the alphabet: `a->b`, `e->f`, `i->j`, `o->p`, `u->v`. Uppercase vowels are shifted the same way (`A->B`, `E->F`, `I->J`, `O->P`, `U->V`). All other characters stay the same.\n\n- **Input:** one line, the original message.\n- **Output:** the transformed message.',
+      starter: '# write your code here...\n',
+      samples: [
+        { input: 'Hello World', output: 'Hfllp Wprld', explanation: "'e' becomes 'f' and each 'o' becomes 'p'." },
+        { input: 'Welcome to the coding world!', output: 'Wflcpmf tp thf cpdjng wprld!' }
+      ]
     },
-    hidden: [{ input: 'one', output: 'one' }, { input: 'a b c d', output: 'd c b a' }]
+    hidden: [
+      { input: 'AEIOU aeiou', output: 'BFJPV bfjpv' },
+      { input: 'Python 3.12!', output: 'Pythpn 3.12!' },
+      { input: 'bcdfg', output: 'bcdfg' }
+    ]
   },
   {
-    id: 'two-sum-indices',
+    id: 'secret-message-vowel-count',
     p: {
-      title: 'Two Sum Indices',
+      title: 'Secret Message Vowel Count',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Strings', 'Loops'],
+      description: 'You found a secret message on a treasure map. To unlock the next clue, count how many vowels it has and replace each vowel with `*`. Digits, spaces and special characters stay as they are. Vowels can be uppercase or lowercase.\n\n- **Input:** one line containing the secret message.\n- **Output:** line 1 is the number of vowels; line 2 is the message with every vowel replaced by `*`.',
+      starter: 'secret_message = input()\n\n# write your code here...\n',
+      samples: [
+        { input: 'Treasure lies beneath the waves.', output: '12\nTr**s*r* l**s b*n**th th* w*v*s.', explanation: 'There are 12 vowels.' },
+        { input: 'A hidden gem is in the cave.', output: '9\n* h*dd*n g*m *s *n th* c*v*.' }
+      ]
+    },
+    hidden: [
+      { input: '12345!', output: '0\n12345!' },
+      { input: 'AEIOUaeiou', output: '10\n**********' }
+    ]
+  },
+  {
+    id: 'filter-out-names',
+    p: {
+      title: 'Filter Out Names',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['List Comprehension', 'Strings'],
+      description: 'Mark has a list of names from his friends and wants only the names that start with a vowel (`A`, `E`, `I`, `O` or `U`), whatever the case.\n\nUse a list comprehension to build the new list.\n\n- **Input:** one line of space-separated names.\n- **Output:** the list of names that start with a vowel, printed as a Python list (`[]` if none).',
+      starter: '# Taking input\nnames = input().split()\n\n# Use list comprehension to filter names starting with a vowel\nvowel_names = []\n\n# Printing the result\nprint(vowel_names)\n',
+      samples: [
+        { input: 'Alice Bob Charlie Ella David', output: "['Alice', 'Ella']", explanation: 'Alice and Ella start with vowels.' },
+        { input: 'Suparna Srujana', output: '[]', explanation: 'No name starts with a vowel.' }
+      ]
+    },
+    hidden: [
+      { input: 'Oscar Uma Ian Zara', output: "['Oscar', 'Uma', 'Ian']" },
+      { input: 'uma om ali', output: "['uma', 'om', 'ali']" }
+    ]
+  },
+  {
+    id: 'digital-lock-code-analyzer',
+    p: {
+      title: 'Digital Lock Code Analyzer',
       difficulty: 'Medium',
       timeLimit: 2,
-      tags: ['Arrays', 'Hash Map'],
-      description: 'First line contains space-separated integers `nums`. Second line contains integer `target`.\n\nPrint the **0-based indices** `i j` (`i < j`) of the two numbers that add up to `target`. Assume exactly one solution exists.',
-      starter: 'nums = list(map(int, input().split()))\ntarget = int(input())\n',
-      samples: [{ input: '2 7 11 15\n9', output: '0 1', explanation: 'nums[0] + nums[1] == 2 + 7 == 9.' }]
+      tags: ['Math Module', 'Functions'],
+      description: 'You are building a digital lock that creates a verification code and a checksum from a decimal value and two integer keys.\n\n- **Verification code:** find the greatest common divisor (GCD) of the two keys, then multiply the GCD by the floor of the decimal value.\n- **Checksum:** find the factorial of the GCD, divide it by `100`, and use the remainder.\n\n- **Input:** line 1 is a positive decimal number `value`; line 2 is two positive integers `a` and `b`, separated by a space.\n- **Output:** line 1 is the verification code (integer); line 2 is the checksum (integer).',
+      starter: 'import math\n\nvalue = float(input())\na, b = map(int, input().split())\n\n# write your code here...\n',
+      samples: [
+        { input: '12.7\n12 18', output: '72\n20', explanation: 'GCD = 6, floor(12.7) = 12, so the code is 72. 6! = 720, and 720 % 100 = 20.' },
+        { input: '5.99\n7 13', output: '5\n1', explanation: 'GCD = 1, code = 5, 1! % 100 = 1.' }
+      ]
     },
-    hidden: [{ input: '3 2 4\n6', output: '1 2' }, { input: '3 3\n6', output: '0 1' }, { input: '-3 4 3 90\n0', output: '0 2' }]
+    hidden: [
+      { input: '3.9\n8 12', output: '12\n24' },
+      { input: '10.0\n20 30', output: '100\n0' }
+    ]
+  },
+  {
+    id: 'list-processing-using-function-composition',
+    p: {
+      title: 'List Processing Using Function Composition',
+      difficulty: 'Medium',
+      timeLimit: 2,
+      tags: ['Functions', 'Closures'],
+      description: 'A number-processing system changes a list of integers in two steps: first it adds a value to every element, then it multiplies every updated element by another value.\n\nComplete these functions:\n- `compose_chain(function1, function2)`: returns a nested `apply(values)` function that runs `function1` and then `function2` on the list.\n- `process_numbers()`: reads the add and multiply values, defines `add(values)` and `multiply(values)`, and returns the composed function made with `compose_chain(add, multiply)`.\n\n- **Input:** line 1 is `n`; line 2 is `n` space-separated integers; line 3 is `add_value`; line 4 is `multiply_value`.\n- **Output:** `n` space-separated integers, the transformed list.',
+      starter: 'def compose_chain(function1, function2):\n    def apply(values):\n        # write your logic here...\n        pass\n    return apply\n\ndef process_numbers():\n    add_value = int(input())\n    multiply_value = int(input())\n\n    def add(values):\n        # write your logic here...\n        pass\n\n    def multiply(values):\n        # write your logic here...\n        pass\n\n    return compose_chain(add, multiply)\n\n\nn = int(input())\nnumbers = list(map(int, input().split()))\nprocessor = process_numbers()\nresult = processor(numbers)\nprint(*result)\n',
+      samples: [
+        { input: '3\n1 2 3\n2\n3', output: '9 12 15', explanation: '(1+2)*3 = 9, (2+2)*3 = 12, (3+2)*3 = 15' },
+        { input: '4\n-1 0 5 -3\n1\n-2', output: '0 -2 -12 4' }
+      ]
+    },
+    hidden: [
+      { input: '2\n10 -10\n5\n0', output: '0 0' },
+      { input: '5\n0 1 2 3 4\n-2\n3', output: '-6 -3 0 3 6' }
+    ]
+  },
+  {
+    id: 'highest-sales-store',
+    p: {
+      title: 'Highest Sales Store',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Dictionaries'],
+      description: 'A shopping mall records each store\'s total sales for the day in a dictionary: store names are the keys and sales amounts are the values.\n\nWrite a program that reads the store details, prints the sales dictionary, and then prints the name of the store with the highest sales. If two stores tie, print the one that appears first in the input.\n\n- **Input:** line 1 is `n`, the number of stores; next `n` lines each have a store name (one word) and its sales amount (integer), separated by a space.\n- **Output:** line 1 is the sales dictionary in input order; line 2 is the name of the store with the highest sales.',
+      starter: '# write your code here...\n',
+      samples: [
+        { input: '3\nZara 5000\nNike 7200\nApple 6100', output: "{'Zara': 5000, 'Nike': 7200, 'Apple': 6100}\nNike", explanation: 'Nike has the highest sales.' },
+        { input: '2\nCafe 300\nBooks 300', output: "{'Cafe': 300, 'Books': 300}\nCafe", explanation: 'A tie, so the first store (Cafe) wins.' }
+      ]
+    },
+    hidden: [
+      { input: '3\nAlpha 100\nBeta 250\nGamma 250', output: "{'Alpha': 100, 'Beta': 250, 'Gamma': 250}\nBeta" },
+      { input: '1\nSolo 999', output: "{'Solo': 999}\nSolo" }
+    ]
+  },
+  {
+    id: 'identifying-palindromic-words',
+    p: {
+      title: 'Identifying Palindromic Words',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Lambda', 'Filter'],
+      description: 'Use a `lambda` function to check whether a word is a palindrome (reads the same forwards and backwards), and use `filter()` to keep only the palindromic words.\n\n- **Input:** one line of space-separated words.\n- **Output:** a list of the palindromic words, printed as a Python list, in input order (`[]` if none).',
+      starter: '# Taking input from the user\nwords = input().split()\n\n# Defining a lambda function to check for palindromes\nis_palindrome = lambda word: False\n\n# Filtering the words to keep only the palindromic ones\npalindromic_words = list(filter(is_palindrome, words))\n\n# Printing the result\nprint(palindromic_words)\n',
+      samples: [
+        { input: 'madam malayalam aaaa open', output: "['madam', 'malayalam', 'aaaa']", explanation: "'open' is not a palindrome." },
+        { input: 'apple boy cat dog', output: '[]', explanation: 'No palindromes here.' }
+      ]
+    },
+    hidden: [
+      { input: 'level radar world noon', output: "['level', 'radar', 'noon']" },
+      { input: 'a bb ccc ab', output: "['a', 'bb', 'ccc']" }
+    ]
   }
 ];
 
@@ -1104,9 +1261,9 @@ $('seedBtn').addEventListener('click', async () => {
       await db.doc('tests/' + item.id).set({ hidden: item.hidden });
       await db.doc('problems/' + item.id).set({ ...item.p, createdAt: now + i, updatedAt: now + i });
     }
-    toast('Loaded 3 starter questions');
+    toast('Loaded 10 practice questions');
   } catch (er) {
-    toast('Could not load starter questions: ' + (er.message || er));
+    toast('Could not load practice questions: ' + (er.message || er));
   } finally {
     $('seedBtn').disabled = false;
   }
