@@ -511,22 +511,41 @@ legend{font-weight:600;font-size:14px;padding:0 6px}
       <div><h1>Admin</h1><p class="lede">Add, edit and delete questions. Saved questions appear for students straight away.</p></div>
       <div class="actions" id="adminHeaderActions" hidden>
         <button class="btn" id="seedBtn" type="button">Load starter questions</button>
+        <button class="btn" id="changePassBtn" type="button">Change password</button>
         <button class="btn pri" id="newQ" type="button">New question</button>
         <button class="btn" id="logoutBtn" type="button">Sign out</button>
       </div>
     </div>
 
+    <form class="card login-card" id="changePassForm" hidden style="margin-bottom:20px">
+      <h2 style="font-size:20px">Change admin password</h2>
+      <label class="field">
+        <span>New password <small>(at least 6 characters)</small></span>
+        <input id="newAdminPass" type="password" autocomplete="new-password" minlength="6" required placeholder="Enter new password">
+      </label>
+      <div class="actions">
+        <button class="btn pri" type="submit" id="savePassBtn">Update password</button>
+        <button class="btn" type="button" id="cancelPassBtn">Cancel</button>
+        <span class="msg" id="passMsg" role="status"></span>
+      </div>
+    </form>
+
     <form class="card login-card" id="adminLoginForm" hidden>
-      <h2 style="font-size:22px">Admin sign in</h2>
-      <p class="hint" style="margin:0">Enter your admin password to add, edit, or delete coding questions.</p>
+      <h2 id="authTitle" style="font-size:22px">Admin sign in</h2>
+      <p class="hint" id="authDesc" style="margin:0">Enter your admin password to add, edit, or delete coding questions.</p>
       <label class="field">
         <span>Password</span>
         <input id="adminPass" type="password" autocomplete="current-password" required placeholder="Enter admin password">
       </label>
+      <label class="field" id="confirmPassWrap" hidden>
+        <span>Confirm password</span>
+        <input id="adminPass2" type="password" autocomplete="new-password" placeholder="Re-enter admin password">
+      </label>
       <div class="actions">
         <button class="btn pri" type="submit" id="loginBtn">Unlock Admin</button>
-        <span class="msg" id="loginMsg" role="status"></span>
+        <button class="btn" type="button" id="toggleSetupBtn">First time? Set password</button>
       </div>
+      <span class="msg" id="loginMsg" role="status"></span>
     </form>
 
     <div id="adminConfigWarn" class="empty" hidden>Firebase is not configured yet. Update <code>config.js</code> with your Firebase project settings first.</div>
@@ -562,7 +581,7 @@ legend{font-weight:600;font-size:14px;padding:0 6px}
 </section>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -938,7 +957,7 @@ $('subBtn').addEventListener('click', submitCode);
 }
 
 /* ---------- admin ---------- */
-let edit = null;
+let edit = null, setupMode = false;
 const blankQ = () => ({ id: null, title: '', difficulty: 'Easy', timeLimit: 2, tags: '', description: '', starter: '# Read input with input() and print your answer\n', samples: [{ input: '', output: '', explanation: '' }], hidden: [{ input: '', output: '' }] });
 
 function renderAdmin() {
@@ -946,30 +965,84 @@ function renderAdmin() {
   $('adminLoginForm').hidden = !firebaseConfigured || isAdmin;
   $('adminBox').hidden = !firebaseConfigured || !isAdmin;
   $('adminHeaderActions').hidden = !firebaseConfigured || !isAdmin;
+  if (!isAdmin) $('changePassForm').hidden = true;
   if (!firebaseConfigured || !isAdmin) return;
   $('seedBtn').hidden = order.length > 0;
   $('aList').innerHTML = order.length ? order.map(id => { const p = problems.get(id); return `<div class="it${edit && edit.id === id ? ' on' : ''}"><button class="t" type="button" data-id="${esc(id)}">${esc(p.title)}</button><span class="diff ${esc(p.difficulty)}">${esc(p.difficulty)}</span></div>`; }).join('') : '<div class="it"><span class="hint">No questions yet. Fill in the form or click "Load starter questions".</span></div>';
   if (!edit) loadForm(blankQ());
 }
 
+$('toggleSetupBtn').addEventListener('click', () => {
+  setupMode = !setupMode;
+  $('authTitle').textContent = setupMode ? 'Set admin password' : 'Admin sign in';
+  $('authDesc').textContent = setupMode ? 'Choose your admin password (min 6 characters). This only works once for initial setup.' : 'Enter your admin password to add, edit, or delete coding questions.';
+  $('confirmPassWrap').hidden = !setupMode;
+  $('adminPass').autocomplete = setupMode ? 'new-password' : 'current-password';
+  $('loginBtn').textContent = setupMode ? 'Create admin password' : 'Unlock Admin';
+  $('toggleSetupBtn').textContent = setupMode ? 'Already set? Sign in' : 'First time? Set password';
+  $('loginMsg').textContent = '';
+});
+
 $('adminLoginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const pw = $('adminPass').value;
   const msg = $('loginMsg');
   if (!pw) { msg.textContent = 'Enter your password.'; msg.className = 'msg bad'; return; }
-  $('loginBtn').disabled = true; msg.className = 'msg'; msg.textContent = 'Signing in…';
+  if (setupMode) {
+    if (pw.length < 6) { msg.textContent = 'Password must be at least 6 characters.'; msg.className = 'msg bad'; return; }
+    if (pw !== $('adminPass2').value) { msg.textContent = 'Passwords do not match.'; msg.className = 'msg bad'; return; }
+  }
+  $('loginBtn').disabled = true; msg.className = 'msg'; msg.textContent = setupMode ? 'Setting password…' : 'Signing in…';
   try {
-    await auth.signInWithEmailAndPassword(ADMIN_EMAIL, pw);
+    if (setupMode) {
+      await auth.createUserWithEmailAndPassword(ADMIN_EMAIL, pw);
+      toast('Admin password set!');
+    } else {
+      await auth.signInWithEmailAndPassword(ADMIN_EMAIL, pw);
+      toast('Admin unlocked');
+    }
     $('adminPass').value = '';
+    $('adminPass2').value = '';
     msg.textContent = '';
-    toast('Admin unlocked');
   } catch (er) {
     msg.className = 'msg bad';
-    msg.textContent = er && (er.code === 'auth/wrong-password' || er.code === 'auth/invalid-credential' || er.code === 'auth/user-not-found')
-      ? 'Incorrect admin password.'
-      : 'Sign-in failed: ' + (er.message || er);
+    if (er && er.code === 'auth/email-already-in-use') {
+      msg.textContent = 'Admin password is already set. Click "Already set? Sign in" instead.';
+    } else if (er && er.code === 'auth/operation-not-allowed') {
+      msg.textContent = 'Enable Email/Password in Firebase Console → Authentication → Sign-in method first.';
+    } else if (er && (er.code === 'auth/wrong-password' || er.code === 'auth/invalid-credential' || er.code === 'auth/user-not-found')) {
+      msg.textContent = 'Incorrect admin password. (First time? Click "First time? Set password".)';
+    } else {
+      msg.textContent = 'Failed: ' + (er.message || er);
+    }
   } finally {
     $('loginBtn').disabled = false;
+  }
+});
+
+$('changePassBtn').addEventListener('click', () => {
+  $('changePassForm').hidden = !$('changePassForm').hidden;
+  $('passMsg').textContent = '';
+  if (!$('changePassForm').hidden) $('newAdminPass').focus();
+});
+$('cancelPassBtn').addEventListener('click', () => { $('changePassForm').hidden = true; });
+$('changePassForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('newAdminPass').value, msg = $('passMsg');
+  if (pw.length < 6) { msg.textContent = 'Password must be at least 6 characters.'; msg.className = 'msg bad'; return; }
+  $('savePassBtn').disabled = true; msg.className = 'msg'; msg.textContent = 'Updating…';
+  try {
+    await auth.currentUser.updatePassword(pw);
+    $('newAdminPass').value = '';
+    $('changePassForm').hidden = true;
+    toast('Admin password updated');
+  } catch (er) {
+    msg.className = 'msg bad';
+    msg.textContent = er && er.code === 'auth/requires-recent-login'
+      ? 'For security, sign out and sign back in before changing password.'
+      : 'Could not update password: ' + (er.message || er);
+  } finally {
+    $('savePassBtn').disabled = false;
   }
 });
 
