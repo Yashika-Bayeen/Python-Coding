@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyPractice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+.CodeMirror {
+font-family: monospace;
+height: 300px;
+color: black;
+direction: ltr;
+}
+.CodeMirror-lines {
+padding: 4px 0;
+}
+.CodeMirror pre.CodeMirror-line,
+.CodeMirror pre.CodeMirror-line-like {
+padding: 0 4px;
+}
+.CodeMirror-scrollbar-filler, .CodeMirror-gutter-filler {
+background-color: white;
+}
+.CodeMirror-gutters {
+border-right: 1px solid #ddd;
+background-color: #f7f7f7;
+white-space: nowrap;
+}
+.CodeMirror-linenumbers {}
+.CodeMirror-linenumber {
+padding: 0 3px 0 5px;
+min-width: 20px;
+text-align: right;
+color: #999;
+white-space: nowrap;
+}
+.CodeMirror-guttermarker { color: black; }
+.CodeMirror-guttermarker-subtle { color: #999; }
+.CodeMirror-cursor {
+border-left: 1px solid black;
+border-right: none;
+width: 0;
+}
+.CodeMirror div.CodeMirror-secondarycursor {
+border-left: 1px solid silver;
+}
+.cm-fat-cursor .CodeMirror-cursor {
+width: auto;
+border: 0 !important;
+background: #7e7;
+}
+.cm-fat-cursor div.CodeMirror-cursors {
+z-index: 1;
+}
+.cm-fat-cursor .CodeMirror-line::selection,
+.cm-fat-cursor .CodeMirror-line > span::selection,
+.cm-fat-cursor .CodeMirror-line > span > span::selection { background: transparent; }
+.cm-fat-cursor .CodeMirror-line::-moz-selection,
+.cm-fat-cursor .CodeMirror-line > span::-moz-selection,
+.cm-fat-cursor .CodeMirror-line > span > span::-moz-selection { background: transparent; }
+.cm-fat-cursor { caret-color: transparent; }
+@-moz-keyframes blink {
+0% {}
+50% { background-color: transparent; }
+100% {}
+}
+@-webkit-keyframes blink {
+0% {}
+50% { background-color: transparent; }
+100% {}
+}
+@keyframes blink {
+0% {}
+50% { background-color: transparent; }
+100% {}
+}
+.CodeMirror-overwrite .CodeMirror-cursor {}
+.cm-tab { display: inline-block; text-decoration: inherit; }
+.CodeMirror-rulers {
+position: absolute;
+left: 0; right: 0; top: -50px; bottom: 0;
+overflow: hidden;
+}
+.CodeMirror-ruler {
+border-left: 1px solid #ccc;
+top: 0; bottom: 0;
+position: absolute;
+}
+.cm-s-default .cm-header {color: blue;}
+.cm-s-default .cm-quote {color: #090;}
+.cm-negative {color: #d44;}
+.cm-positive {color: #292;}
+.cm-header, .cm-strong {font-weight: bold;}
+.cm-em {font-style: italic;}
+.cm-link {text-decoration: underline;}
+.cm-strikethrough {text-decoration: line-through;}
+.cm-s-default .cm-keyword {color: #708;}
+.cm-s-default .cm-atom {color: #219;}
+.cm-s-default .cm-number {color: #164;}
+.cm-s-default .cm-def {color: #00f;}
+.cm-s-default .cm-variable,
+.cm-s-default .cm-punctuation,
+.cm-s-default .cm-property,
+.cm-s-default .cm-operator {}
+.cm-s-default .cm-variable-2 {color: #05a;}
+.cm-s-default .cm-variable-3, .cm-s-default .cm-type {color: #085;}
+.cm-s-default .cm-comment {color: #a50;}
+.cm-s-default .cm-string {color: #a11;}
+.cm-s-default .cm-string-2 {color: #f50;}
+.cm-s-default .cm-meta {color: #555;}
+.cm-s-default .cm-qualifier {color: #555;}
+.cm-s-default .cm-builtin {color: #30a;}
+.cm-s-default .cm-bracket {color: #997;}
+.cm-s-default .cm-tag {color: #170;}
+.cm-s-default .cm-attribute {color: #00c;}
+.cm-s-default .cm-hr {color: #999;}
+.cm-s-default .cm-link {color: #00c;}
+.cm-s-default .cm-error {color: #f00;}
+.cm-invalidchar {color: #f00;}
+.CodeMirror-composing { border-bottom: 2px solid; }
+div.CodeMirror span.CodeMirror-matchingbracket {color: #0b0;}
+div.CodeMirror span.CodeMirror-nonmatchingbracket {color: #a22;}
+.CodeMirror-matchingtag { background: rgba(255, 150, 0, .3); }
+.CodeMirror-activeline-background {background: #e8f2ff;}
+.CodeMirror {
+position: relative;
+overflow: hidden;
+background: white;
+}
+.CodeMirror-scroll {
+overflow: scroll !important;
+margin-bottom: -50px; margin-right: -50px;
+padding-bottom: 50px;
+height: 100%;
+outline: none;
+position: relative;
+z-index: 0;
+}
+.CodeMirror-sizer {
+position: relative;
+border-right: 50px solid transparent;
+}
+.CodeMirror-vscrollbar, .CodeMirror-hscrollbar, .CodeMirror-scrollbar-filler, .CodeMirror-gutter-filler {
+position: absolute;
+z-index: 6;
+display: none;
+outline: none;
+}
+.CodeMirror-vscrollbar {
+right: 0; top: 0;
+overflow-x: hidden;
+overflow-y: scroll;
+}
+.CodeMirror-hscrollbar {
+bottom: 0; left: 0;
+overflow-y: hidden;
+overflow-x: scroll;
+}
+.CodeMirror-scrollbar-filler {
+right: 0; bottom: 0;
+}
+.CodeMirror-gutter-filler {
+left: 0; bottom: 0;
+}
+.CodeMirror-gutters {
+position: absolute; left: 0; top: 0;
+min-height: 100%;
+z-index: 3;
+}
+.CodeMirror-gutter {
+white-space: normal;
+height: 100%;
+display: inline-block;
+vertical-align: top;
+margin-bottom: -50px;
+}
+.CodeMirror-gutter-wrapper {
+position: absolute;
+z-index: 4;
+background: none !important;
+border: none !important;
+}
+.CodeMirror-gutter-background {
+position: absolute;
+top: 0; bottom: 0;
+z-index: 4;
+}
+.CodeMirror-gutter-elt {
+position: absolute;
+cursor: default;
+z-index: 4;
+}
+.CodeMirror-gutter-wrapper ::selection { background-color: transparent }
+.CodeMirror-gutter-wrapper ::-moz-selection { background-color: transparent }
+.CodeMirror-lines {
+cursor: text;
+min-height: 1px;
+}
+.CodeMirror pre.CodeMirror-line,
+.CodeMirror pre.CodeMirror-line-like {
+-moz-border-radius: 0; -webkit-border-radius: 0; border-radius: 0;
+border-width: 0;
+background: transparent;
+font-family: inherit;
+font-size: inherit;
+margin: 0;
+white-space: pre;
+word-wrap: normal;
+line-height: inherit;
+color: inherit;
+z-index: 2;
+position: relative;
+overflow: visible;
+-webkit-tap-highlight-color: transparent;
+-webkit-font-variant-ligatures: contextual;
+font-variant-ligatures: contextual;
+}
+.CodeMirror-wrap pre.CodeMirror-line,
+.CodeMirror-wrap pre.CodeMirror-line-like {
+word-wrap: break-word;
+white-space: pre-wrap;
+word-break: normal;
+}
+.CodeMirror-linebackground {
+position: absolute;
+left: 0; right: 0; top: 0; bottom: 0;
+z-index: 0;
+}
+.CodeMirror-linewidget {
+position: relative;
+z-index: 2;
+padding: 0.1px;
+}
+.CodeMirror-widget {}
+.CodeMirror-rtl pre { direction: rtl; }
+.CodeMirror-code {
+outline: none;
+}
+.CodeMirror-scroll,
+.CodeMirror-sizer,
+.CodeMirror-gutter,
+.CodeMirror-gutters,
+.CodeMirror-linenumber {
+-moz-box-sizing: content-box;
+box-sizing: content-box;
+}
+.CodeMirror-measure {
+position: absolute;
+width: 100%;
+height: 0;
+overflow: hidden;
+visibility: hidden;
+}
+.CodeMirror-cursor {
+position: absolute;
+pointer-events: none;
+}
+.CodeMirror-measure pre { position: static; }
+div.CodeMirror-cursors {
+visibility: hidden;
+position: relative;
+z-index: 3;
+}
+div.CodeMirror-dragcursors {
+visibility: visible;
+}
+.CodeMirror-focused div.CodeMirror-cursors {
+visibility: visible;
+}
+.CodeMirror-selected { background: #d9d9d9; }
+.CodeMirror-focused .CodeMirror-selected { background: #d7d4f0; }
+.CodeMirror-crosshair { cursor: crosshair; }
+.CodeMirror-line::selection, .CodeMirror-line > span::selection, .CodeMirror-line > span > span::selection { background: #d7d4f0; }
+.CodeMirror-line::-moz-selection, .CodeMirror-line > span::-moz-selection, .cm-line > span > span::-moz-selection { background: #d7d4f0; }
+.cm-searching {
+background-color: #ffa;
+background-color: rgba(255, 255, 0, .4);
+}
+.cm-force-border { padding-right: .1px; }
+@media print {
+.CodeMirror div.CodeMirror-cursors {
+visibility: hidden;
+}
+}
+.cm-tab-wrap-hack:after { content: ''; }
+span.CodeMirror-selectedtext { background: none; }
+
+</style>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F7F9,#0B0D12);--panel:light-dark(#FFFFFF,#141821);--panel2:light-dark(#F1F3F6,#1A1F2A);--ink:light-dark(#111827,#E5E7EB);--mute:light-dark(#5B6472,#9CA3AF);
+--line:light-dark(#E3E6EB,#262B36);--brand:light-dark(#2F6FB3,#62A1E6);--brandInk:#fff;--yel:#FFD43B;
+--easy:light-dark(#15803D,#4ADE80);--med:light-dark(#B45309,#FBBF24);--hard:light-dark(#B91C1C,#F87171);
+--ok:light-dark(#15803D,#4ADE80);--bad:light-dark(#B91C1C,#F87171);--warn:light-dark(#B45309,#FBBF24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.mono,pre,code,textarea.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+header.top{height:56px;display:flex;align-items:center;gap:18px;padding:0 max(2vw,14px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink);white-space:nowrap}
+nav{display:flex;gap:4px;flex:1}
+nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:500;white-space:nowrap}
+nav a.on{color:var(--ink);background:var(--panel2)}
+.pystat{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.btn{min-height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brandInk)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,14px)}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.lede{color:var(--mute);margin:8px 0 0}
+.listhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.listhead h1{font-size:clamp(28px,4vw,40px)}
+.progress{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+.chip b{display:block;font-size:22px;line-height:1.1}
+.chip span{font-size:13px;color:var(--mute)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input{flex:1 1 220px;height:42px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 12px;font-size:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:0 14px;min-height:42px;color:var(--mute);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500;background:var(--panel2)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel2)}
+tbody tr:last-child td{border-bottom:0}
+td a{color:var(--ink);text-decoration:none;font-weight:600}
+.diff{font-weight:600;font-size:13px;white-space:nowrap}.diff.Easy{color:var(--easy)}.diff.Medium{color:var(--med)}.diff.Hard{color:var(--hard)}
+.tag{display:inline-block;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;white-space:nowrap}
+.st{font-size:13px;white-space:nowrap}.st.solved{color:var(--ok)}.st.attempted{color:var(--warn)}
+.empty{padding:40px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+/* workspace */
+#view-ws.on{display:grid}
+#view-ws{grid-template-columns:var(--left,44%) 8px minmax(0,1fr);height:calc(100vh - 56px);padding:8px;gap:0}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.split{cursor:col-resize;display:grid;place-items:center}
+.split::after{content:"";width:3px;height:40px;border-radius:3px;background:var(--line)}
+.split:hover::after{background:var(--brand)}
+.ptop{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);min-height:48px}
+.ptop a{color:var(--mute);text-decoration:none;font-weight:500;font-size:14px}
+.pbody{overflow:auto;padding:18px 22px 28px;flex:1}
+.pbody h2{font-size:26px;margin-bottom:8px}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.desc p{margin:0 0 12px}.desc ul{margin:0 0 12px;padding-left:22px}
+.desc code,.ex code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:13px}
+pre.code{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;margin:0 0 12px}
+.ex{margin-top:18px}
+.ex h3{font-size:15px;margin-bottom:8px}
+.exbox{border-left:3px solid var(--line);padding:4px 0 4px 14px;display:grid;gap:6px}
+.exbox pre{margin:0;background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:13px;overflow-x:auto;white-space:pre}
+.exbox .k{font-size:13px;color:var(--mute);font-weight:600}
+.hint{color:var(--mute);font-size:13px}
+.right{display:grid;grid-template-rows:auto minmax(160px,1fr) var(--con,40%)}
+.etop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#11141B;border-bottom:1px solid #232836;color:#AAB2C0;font-size:13px}
+.etop .btn{background:transparent;border-color:#2A3040;color:#D5DAE3}
+#editor{min-height:0;background:#0F1117;position:relative}
+#editor .CodeMirror{height:100%;font:14px/1.6 'JetBrains Mono',monospace}
+.console{border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ctabs{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ctab{border:0;background:none;padding:6px 12px;border-radius:7px;color:var(--mute);font-weight:500;min-height:36px}
+.ctab[aria-selected=true]{background:var(--panel2);color:var(--ink)}
+.ctabs .sp{flex:1}
+.cbody{overflow:auto;padding:12px 14px;flex:1}
+.cbody textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:10px;font-size:13px;resize:vertical}
+.verdict{font-size:22px;font-weight:700;margin:0 0 2px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}.verdict.warn{color:var(--warn)}
+.vmeta{color:var(--mute);font-size:13px;margin-bottom:12px}
+.cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.case{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 12px;min-height:34px;font-size:13px;font-weight:600}
+.case.pass{color:var(--ok)}.case.fail{color:var(--bad)}
+.case[aria-selected=true]{background:var(--panel2);border-color:var(--ink)}
+.io{display:grid;gap:8px}
+.io .k{font-size:12px;color:var(--mute);font-weight:600;margin-bottom:3px}
+.io pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+.io pre.err{color:var(--bad)}
+.bar{height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .2s}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+/* admin */
+.adm{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.alist{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.alist .it{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.alist .it:last-child{border-bottom:0}
+.alist .it.on{background:var(--panel2)}
+.alist .it button.t{flex:1;text-align:left;border:0;background:none;padding:4px 0;font-weight:600}
+form.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px}
+.login-card{max-width:420px;margin:24px auto}
+.field{display:grid;gap:6px}
+.field>span{font-size:13px;font-weight:600}
+.field small{color:var(--mute);font-weight:400}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px 11px;font-size:16px;width:100%}
+.field textarea{min-height:120px;resize:vertical;line-height:1.5}
+.field textarea.mono{font-size:13px}
+.grid3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;display:grid;gap:10px}
+legend{font-weight:600;font-size:14px;padding:0 6px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.trow textarea{min-height:64px;font-size:13px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--panel);width:100%;resize:vertical}
+.trow .full{grid-column:1/3}
+.trow label{font-size:12px;color:var(--mute);font-weight:600;display:grid;gap:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:14px;color:var(--mute)}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:500;z-index:20;max-width:90vw}
+[hidden]{display:none!important}
+/* editor theme */
+.cm-s-pp.CodeMirror{background:#0F1117;color:#E6E9EF}
+.cm-s-pp .CodeMirror-gutters{background:#0F1117;border-right:1px solid #1E2330}
+.cm-s-pp .CodeMirror-linenumber{color:#4B5263}
+.cm-s-pp .CodeMirror-cursor{border-left:2px solid #FFD43B}
+.cm-s-pp .CodeMirror-selected,.cm-s-pp.CodeMirror-focused .CodeMirror-selected{background:#2A3245}
+.cm-s-pp .CodeMirror-activeline-background{background:#151A24}
+.cm-s-pp .cm-keyword{color:#C792EA}.cm-s-pp .cm-string{color:#C3E88D}.cm-s-pp .cm-number{color:#F78C6C}
+.cm-s-pp .cm-comment{color:#6A7394;font-style:italic}.cm-s-pp .cm-def{color:#82AAFF}.cm-s-pp .cm-builtin{color:#FFCB6B}
+.cm-s-pp .cm-operator{color:#89DDFF}.cm-s-pp .cm-variable-2{color:#F07178}.cm-s-pp .cm-property{color:#B2CCD6}
+.cm-s-pp .cm-meta{color:#FFCB6B}.cm-s-pp .cm-atom{color:#F78C6C}.cm-s-pp .cm-punctuation,.cm-s-pp .cm-bracket{color:#A6ACCD}
+.cm-s-pp .CodeMirror-matchingbracket{color:#fff!important;outline:1px solid #FFD43B}
+.fallback{width:100%;height:100%;background:#0F1117;color:#E6E9EF;border:0;padding:12px;font:14px/1.6 'JetBrains Mono',monospace;resize:none;tab-size:4}
+@media(max-width:900px){
+  #view-ws{grid-template-columns:minmax(0,1fr);height:auto}
+  .split{display:none}
+  .pane.left{max-height:none}
+  .pbody{overflow:visible}
+  .right{grid-template-rows:auto 420px auto;margin-top:8px}
+  .console{min-height:280px}
+  .adm{grid-template-columns:minmax(0,1fr)}
+  .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3 .field:first-child{grid-column:1/-1}
+}
+@media(max-width:600px){
+  nav a{padding:8px}
+  .pystat span.t{display:none}
+  .trow{grid-template-columns:minmax(0,1fr)}.trow .full{grid-column:auto}
+  table .tags,table th:last-child{display:none}
+  th,td{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#2F6FB3"/><path d="M7 9l3 3-3 3M12 15h5" stroke="#FFD43B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    PyPractice
+  </a>
+  <nav><a href="#" id="navList">Problems</a><a href="#admin" id="navAdmin">Admin</a></nav>
+  <div class="pystat" title="Python runs inside your browser"><i class="dot" id="pyDot"></i><span class="t" id="pyText">Loading Python…</span></div>
+</header>
+
+<section class="view" id="view-list">
+  <div class="wrap">
+    <div class="listhead">
+      <div><h1>Practice Python, one problem at a time</h1><p class="lede">Pick a problem, write your solution, run the examples, then submit it against hidden tests.</p></div>
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search problems or tags" aria-label="Search problems">
+      <div class="seg" id="diffSeg" role="group" aria-label="Difficulty">
+        <button type="button" data-d="" aria-pressed="true">All</button><button type="button" data-d="Easy" aria-pressed="false">Easy</button><button type="button" data-d="Medium" aria-pressed="false">Medium</button><button type="button" data-d="Hard" aria-pressed="false">Hard</button>
+      </div>
+    </div>
+    <div id="listBox"></div>
+  </div>
+</section>
+
+<section class="view" id="view-ws">
+  <div class="pane left">
+    <div class="ptop"><a href="#">← All problems</a></div>
+    <div class="pbody" id="pBody"></div>
+  </div>
+  <div class="split" id="split" aria-hidden="true"></div>
+  <div class="pane right">
+    <div class="etop">
+      <span class="mono">solution.py · Python <span id="pyVer">3</span></span>
+      <span style="display:flex;gap:6px"><button class="btn sm" id="resetCode" type="button">Reset code</button></span>
+    </div>
+    <div id="editor"></div>
+    <div class="console">
+      <div class="ctabs" role="tablist">
+        <button class="ctab" role="tab" data-c="cases" aria-selected="true">Test cases</button>
+        <button class="ctab" role="tab" data-c="custom" aria-selected="false">Custom input</button>
+        <button class="ctab" role="tab" data-c="result" aria-selected="false">Result</button>
+        <span class="sp"></span>
+        <button class="btn sm" id="runBtn" type="button" title="Ctrl/Cmd + Enter">Run</button>
+        <button class="btn sm ok" id="subBtn" type="button" title="Ctrl/Cmd + Shift + Enter">Submit</button>
+      </div>
+      <div class="cbody" id="c-cases"></div>
+      <div class="cbody" id="c-custom" hidden>
+        <div class="io"><div><div class="k">Your input (stdin). Run uses this box while this tab is open.</div><textarea class="mono" id="customIn" spellcheck="false"></textarea></div></div>
+      </div>
+      <div class="cbody" id="c-result" hidden><p class="hint">Run your code to see results here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-admin">
+  <div class="wrap">
+    <div class="listhead">
+      <div><h1>Admin</h1><p class="lede">Add, edit and delete questions. Saved questions appear for students straight away.</p></div>
+      <div class="actions" id="adminHeaderActions" hidden>
+        <button class="btn" id="seedBtn" type="button">Load starter questions</button>
+        <button class="btn pri" id="newQ" type="button">New question</button>
+        <button class="btn" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <form class="card login-card" id="adminLoginForm" hidden>
+      <h2 style="font-size:22px">Admin sign in</h2>
+      <p class="hint" style="margin:0">Enter your admin password to add, edit, or delete coding questions.</p>
+      <label class="field">
+        <span>Password</span>
+        <input id="adminPass" type="password" autocomplete="current-password" required placeholder="Enter admin password">
+      </label>
+      <div class="actions">
+        <button class="btn pri" type="submit" id="loginBtn">Unlock Admin</button>
+        <span class="msg" id="loginMsg" role="status"></span>
+      </div>
+    </form>
+
+    <div id="adminConfigWarn" class="empty" hidden>Firebase is not configured yet. Update <code>config.js</code> with your Firebase project settings first.</div>
+
+    <div class="adm" id="adminBox" hidden>
+      <div class="alist" id="aList"></div>
+      <form class="card" id="qForm" novalidate>
+        <h2 id="formTitle" style="font-size:22px">New question</h2>
+        <div class="grid3">
+          <label class="field"><span>Title</span><input id="fTitle" required maxlength="120"></label>
+          <label class="field"><span>Difficulty</span><select id="fDiff"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+          <label class="field"><span>Time limit <small>(seconds per test)</small></span><input id="fTl" type="number" min="1" max="15" step="0.5" value="2"></label>
+        </div>
+        <label class="field"><span>Tags <small>(comma separated)</small></span><input id="fTags" placeholder="Arrays, Strings"></label>
+        <label class="field"><span>Description <small>Supports **bold**, `code`, - lists and ``` code blocks ```</small></span><textarea id="fDesc" rows="9"></textarea></label>
+        <label class="field"><span>Starter code <small>(what students see first)</small></span><textarea class="mono" id="fStarter" rows="5" spellcheck="false"></textarea></label>
+        <fieldset><legend>Sample test cases (shown to students)</legend><div id="fSamples" style="display:grid;gap:8px"></div><div><button class="btn sm" type="button" id="addSample">Add sample</button></div></fieldset>
+        <fieldset><legend>Hidden test cases (used only on Submit)</legend><div id="fHidden" style="display:grid;gap:8px"></div><div><button class="btn sm" type="button" id="addHidden">Add hidden test</button></div></fieldset>
+        <fieldset><legend>Reference solution (optional, never saved)</legend>
+          <p class="hint" style="margin:0">Paste a correct solution and the app will run it on every test input to fill in the expected outputs for you.</p>
+          <textarea class="mono" id="fRef" rows="6" spellcheck="false" style="border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px 11px;width:100%"></textarea>
+          <div class="actions"><button class="btn sm" type="button" id="fillOut">Fill expected outputs</button><span class="msg" id="refMsg"></span></div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn pri" type="submit" id="saveQ">Save question</button>
+          <button class="btn" type="button" id="viewQ" hidden>Open as student</button>
+          <button class="btn danger" type="button" id="delQ" hidden>Delete</button>
+          <span class="msg" id="formMsg" role="status"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script>
+{
+const HARNESS = "import sys, io, time, traceback, builtins, linecache\n\nclass _Cap(io.StringIO):\n    LIMIT = 200000\n    def write(self, s):\n        if self.tell() < self.LIMIT:\n            super().write(s[: self.LIMIT - self.tell()])\n        return len(s)\n\ndef __run(code, inp):\n    out, err = _Cap(), _Cap()\n    old = sys.stdin, sys.stdout, sys.stderr\n    old_input = builtins.input\n    sys.stdin, sys.stdout, sys.stderr = io.StringIO(inp), out, err\n    def _input(prompt=''):\n        if prompt:\n            out.write(str(prompt))\n        line = sys.stdin.readline()\n        if not line:\n            raise EOFError('EOF when reading a line (your code asked for more input than was given)')\n        return line.rstrip('\\n')\n    builtins.input = _input\n    g = {'__name__': '__main__', '__builtins__': builtins}\n    linecache.cache['solution.py'] = (len(code), None, code.splitlines(True), 'solution.py')\n    error = ''\n    t = time.perf_counter()\n    try:\n        exec(compile(code, 'solution.py', 'exec'), g)\n    except SystemExit:\n        pass\n    except SyntaxError as e:\n        error = f'SyntaxError: {e.msg} (line {e.lineno})'\n        if e.text:\n            error += '\\n    ' + e.text.rstrip() + '\\n    ' + ' ' * max(0, (e.offset or 1) - 1) + '^'\n    except BaseException as e:\n        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == 'solution.py']\n        lines = ['Traceback (most recent call last):']\n        for f in frames:\n            lines.append(f'  Line {f.lineno}, in {f.name}')\n            if f.line:\n                lines.append('    ' + f.line.strip())\n        lines.append(''.join(traceback.format_exception_only(type(e), e)).strip())\n        error = '\\n'.join(lines)\n    finally:\n        ms = (time.perf_counter() - t) * 1000\n        sys.stdin, sys.stdout, sys.stderr = old\n        builtins.input = old_input\n    stderr = err.getvalue()\n    return out.getvalue(), error, stderr, ms\n";
+const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let toastT = 0;
+const toast = t => { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000); };
+
+/* ---------- Python runner (Pyodide in a worker, killable) ---------- */
+const WORKER_SRC = `importScripts(${JSON.stringify(PYO + 'pyodide.js')});
+let py, run;
+const ready = (async () => {
+  py = await loadPyodide({ indexURL: ${JSON.stringify(PYO)} });
+  py.runPython(${JSON.stringify(HARNESS)});
+  run = py.globals.get('__run');
+  postMessage({ type: 'ready', version: py.runPython('import sys; sys.version.split()[0]') });
+})();
+ready.catch(e => postMessage({ type: 'fatal', error: String(e && e.message || e) }));
+onmessage = async e => {
+  try { await ready; } catch (x) { return; }
+  const { id, code, input } = e.data;
+  try { const r = run(code, input); const [out, err, stderr, ms] = r.toJs(); r.destroy(); postMessage({ type: 'result', id, out, err, stderr, ms }); }
+  catch (x) { postMessage({ type: 'result', id, out: '', err: String(x && x.message || x), stderr: '', ms: 0 }); }
+};`;
+const workerURL = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
+
+const Runner = {
+  w: null, ready: null, seq: 0, waiting: null, version: '',
+  mode: 'worker', everReady: false, mainRun: null,
+  start() {
+    let res, rej;
+    this.ready = new Promise((a, b) => { res = a; rej = b; });
+    this.ready.catch(() => {});
+    pyStatus('load');
+    const fallback = () => { if (this.everReady) { pyStatus('bad'); rej(new Error('Python stopped working')); return; } this.startMain().then(res, e => { pyStatus('bad'); rej(e); }); };
+    try { this.w = new Worker(workerURL); } catch (e) { fallback(); return; }
+    let done = false;
+    this.w.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'ready') { done = true; this.everReady = true; this.version = m.version; pyStatus('ok', m.version); res(); }
+      else if (m.type === 'fatal') { if (!done) { done = true; try { this.w.terminate(); } catch (x) {} fallback(); } }
+      else if (m.type === 'result' && this.waiting && this.waiting.id === m.id) { const w = this.waiting; this.waiting = null; clearTimeout(w.timer); w.resolve(m); }
+    };
+    this.w.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); if (!done) { done = true; fallback(); } };
+  },
+  async startMain() {
+    this.mode = 'main';
+    if (!window.loadPyodide) await new Promise((a, b) => { const s = document.createElement('script'); s.src = PYO + 'pyodide.js'; s.onload = a; s.onerror = () => b(new Error('Could not download Python')); document.head.appendChild(s); });
+    const py = await window.loadPyodide({ indexURL: PYO });
+    py.runPython(HARNESS);
+    this.mainRun = py.globals.get('__run');
+    this.version = py.runPython('import sys; sys.version.split()[0]');
+    this.everReady = true;
+    pyStatus('ok', this.version);
+  },
+  async run(code, input, limitMs) {
+    await this.ready;
+    if (this.mode === 'main') {
+      await new Promise(r => setTimeout(r, 30));
+      const r = this.mainRun(code, input); const [out, err, stderr, ms] = r.toJs(); r.destroy();
+      return ms > limitMs ? { tle: true, ms } : { out, err, stderr, ms };
+    }
+    return new Promise(resolve => {
+      const id = ++this.seq;
+      const timer = setTimeout(() => { this.waiting = null; this.w.terminate(); this.start(); resolve({ tle: true, ms: limitMs }); }, limitMs + 400);
+      this.waiting = { id, resolve, timer };
+      this.w.postMessage({ id, code, input });
+    });
+  }
+};
+function pyStatus(s, v) {
+  $('pyDot').className = 'dot' + (s === 'ok' ? ' ok' : s === 'bad' ? ' bad' : '');
+  $('pyText').textContent = s === 'ok' ? `Python ${v} ready` : s === 'bad' ? 'Python failed to load' : 'Loading Python…';
+  if (v) $('pyVer').textContent = v;
+}
+Runner.start();
+
+const norm = s => String(s ?? '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+function judge(r, expected) {
+  if (r.tle) return { v: 'Time Limit Exceeded', cls: 'warn', pass: false };
+  if (r.err) return { v: r.err.startsWith('SyntaxError') ? 'Syntax Error' : 'Runtime Error', cls: 'bad', pass: false };
+  return norm(r.out) === norm(expected) ? { v: 'Accepted', cls: 'ok', pass: true } : { v: 'Wrong Answer', cls: 'bad', pass: false };
+}
+
+/* ---------- editor ---------- */
+let cm;
+const runKey = () => { runCode(); }, subKey = () => { submitCode(); };
+if (window.CodeMirror) {
+  cm = CodeMirror($('editor'), {
+    value: '', mode: { name: 'python', version: 3 }, theme: 'pp', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+    matchBrackets: true, autoCloseBrackets: true, styleActiveLine: true, viewportMargin: 20,
+    extraKeys: {
+      Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end'),
+      'Shift-Tab': 'indentLess', 'Ctrl-/': 'toggleComment', 'Cmd-/': 'toggleComment',
+      'Ctrl-Enter': runKey, 'Cmd-Enter': runKey, 'Shift-Ctrl-Enter': subKey, 'Shift-Cmd-Enter': subKey
+    }
+  });
+} else {
+  const ta = document.createElement('textarea'); ta.className = 'fallback'; ta.spellcheck = false; $('editor').appendChild(ta);
+  const hs = [];
+  ta.addEventListener('input', () => hs.forEach(f => f()));
+  ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); hs.forEach(f => f()); } if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); e.shiftKey ? submitCode() : runCode(); } });
+  cm = { getValue: () => ta.value, setValue: v => { ta.value = v; }, on: (ev, f) => { if (ev === 'change') hs.push(f); }, refresh() {}, focus: () => ta.focus(), clearHistory() {} };
+}
+
+/* ---------- Firebase data & auth ---------- */
+const cfg = window.PYPRACTICE_CONFIG || {};
+const fbCfg = cfg.firebase || {};
+const ADMIN_EMAIL = cfg.adminEmail || 'admin@pypractice.local';
+const firebaseConfigured = !!(fbCfg.apiKey && !String(fbCfg.apiKey).startsWith('PASTE_') && fbCfg.projectId && !String(fbCfg.projectId).startsWith('PASTE_'));
+
+let db = null, auth = null, isAdmin = false;
+const problems = new Map();
+let order = [];
+const progress = new Map(Object.entries(lsGet('pp.progress', {})));
+let loaded = false, loadErr = '';
+const testsCache = new Map();
+
+function sortProblems() {
+  order = [...problems.keys()].sort((a, b) => (problems.get(a).createdAt || 0) - (problems.get(b).createdAt || 0));
+}
+
+function initData() {
+  if (!firebaseConfigured || !window.firebase) {
+    loaded = true;
+    loadErr = 'Firebase is not configured yet. Follow README.md to add your Firebase keys in config.js.';
+    route();
+    return;
+  }
+  const loadTimer = setTimeout(() => {
+    if (!loaded) { loadErr = "Questions can't be reached yet. Check your connection or Firestore rules."; renderList(); }
+  }, 10000);
+
+  if (!firebase.apps.length) firebase.initializeApp(fbCfg);
+  auth = firebase.auth();
+  db = firebase.firestore();
+
+  auth.onAuthStateChanged(user => {
+    isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    if (location.hash.slice(1) === 'admin') renderAdmin();
+  });
+
+  db.collection('problems').onSnapshot(snap => {
+    problems.clear();
+    snap.docs.forEach(d => { const v = d.data(); if (v && typeof v === 'object') problems.set(d.id, v); });
+    sortProblems();
+    if (!snap.metadata.fromCache) { loaded = true; loadErr = ''; clearTimeout(loadTimer); }
+    else if (snap.size) loaded = true;
+    onProblemsChanged();
+  }, err => {
+    clearTimeout(loadTimer);
+    loaded = true;
+    loadErr = err && err.code === 'permission-denied' ? 'Firestore read permission denied. Check firestore.rules.' : "Couldn't load questions right now.";
+    renderList();
+  });
+
+  route();
+}
+
+function saveProgress(pid, patch) {
+  const cur = { ...(progress.get(pid) || {}), ...patch, updatedAt: Date.now() };
+  progress.set(pid, cur);
+  lsSet('pp.progress', Object.fromEntries(progress));
+}
+
+/* ---------- markdown-lite ---------- */
+const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+function md(src) {
+  return String(src || '').replace(/\r/g, '').split('```').map((b, i) => {
+    if (i % 2) return `<pre class="code">${esc(b.replace(/^[a-z]*\n/i, '').replace(/\n$/, ''))}</pre>`;
+    return b.split(/\n{2,}/).map(p => {
+      p = p.trim(); if (!p) return '';
+      const lines = p.split('\n');
+      if (lines.every(l => /^\s*[-*] /.test(l))) return '<ul>' + lines.map(l => `<li>${inline(l.replace(/^\s*[-*] /, ''))}</li>`).join('') + '</ul>';
+      const firstList = lines.findIndex(l => /^\s*[-*] /.test(l));
+      if (firstList > 0 && lines.slice(firstList).every(l => /^\s*[-*] /.test(l)))
+        return `<p>${lines.slice(0, firstList).map(inline).join('<br>')}</p><ul>${lines.slice(firstList).map(l => `<li>${inline(l.replace(/^\s*[-*] /, ''))}</li>`).join('')}</ul>`;
+      return `<p>${lines.map(inline).join('<br>')}</p>`;
+    }).join('');
+  }).join('');
+}
+
+/* ---------- list view ---------- */
+let filt = { q: '', d: '' };
+function renderList() {
+  const box = $('listBox');
+  const solved = order.filter(id => (progress.get(id) || {}).status === 'solved').length;
+  const byD = d => order.filter(id => problems.get(id).difficulty === d);
+  const sd = d => byD(d).filter(id => (progress.get(id) || {}).status === 'solved').length;
+  $('progress').innerHTML = `<div class="chip"><b>${solved}/${order.length}</b><span>Solved</span></div>` +
+    ['Easy', 'Medium', 'Hard'].map(d => `<div class="chip"><b class="diff ${d}" style="font-size:22px">${sd(d)}/${byD(d).length}</b><span>${d}</span></div>`).join('');
+  if (!loaded) { box.innerHTML = `<div class="empty"><span class="spin"></span>Loading questions…</div>`; return; }
+  if (loadErr && !order.length) { box.innerHTML = `<div class="empty">${esc(loadErr)}</div>`; return; }
+  if (!order.length) { box.innerHTML = `<div class="empty">No questions yet. Open <a href="#admin">Admin</a> to add the first one.</div>`; return; }
+  const q = filt.q.toLowerCase();
+  const ids = order.filter(id => { const p = problems.get(id); return (!filt.d || p.difficulty === filt.d) && (!q || String(p.title).toLowerCase().includes(q) || (p.tags || []).some(t => String(t).toLowerCase().includes(q))); });
+  if (!ids.length) { box.innerHTML = `<div class="empty">No problems match your search.</div>`; return; }
+  box.innerHTML = `<table><thead><tr><th style="width:110px">Status</th><th>Title</th><th style="width:110px">Difficulty</th><th>Tags</th></tr></thead><tbody>${ids.map(id => {
+    const p = problems.get(id), st = (progress.get(id) || {}).status;
+    return `<tr data-id="${esc(id)}"><td><span class="st ${st || ''}">${st === 'solved' ? '✓ Solved' : st === 'attempted' ? '● Tried' : '—'}</span></td><td><a href="#p-${esc(id)}">${esc(p.title)}</a></td><td><span class="diff ${esc(p.difficulty)}">${esc(p.difficulty)}</span></td><td class="tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+$('listBox').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr && !e.target.closest('a')) location.hash = 'p-' + tr.dataset.id; });
+$('q').addEventListener('input', e => { filt.q = e.target.value; renderList(); });
+$('diffSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filt.d = b.dataset.d; $('diffSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderList(); });
+
+/* ---------- workspace ---------- */
+let curId = null, busy = false, caseSel = 0, lastRun = null;
+function openProblem(id) {
+  const p = problems.get(id);
+  if (!p) { $('pBody').innerHTML = loaded ? `<div class="empty">This problem doesn't exist or was removed. <a href="#">Back to problems</a></div>` : `<div class="empty"><span class="spin"></span>Loading…</div>`; return; }
+  const changed = curId !== id;
+  curId = id;
+  const samples = Array.isArray(p.samples) ? p.samples : [];
+  $('pBody').innerHTML = `<h2>${esc(p.title)}</h2>
+    <div class="meta"><span class="diff ${esc(p.difficulty)}">${esc(p.difficulty)}</span>${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}<span class="st ${(progress.get(id) || {}).status || ''}" id="wsStatus"></span></div>
+    <div class="desc">${md(p.description)}</div>
+    ${samples.map((s, i) => `<div class="ex"><h3>Example ${i + 1}</h3><div class="exbox"><div class="k">Input</div><pre class="mono">${esc(s.input)}</pre><div class="k">Output</div><pre class="mono">${esc(s.output)}</pre>${s.explanation ? `<div><span class="k">Explanation: </span>${inline(s.explanation)}</div>` : ''}</div></div>`).join('')}
+    <p class="hint" style="margin-top:20px" id="hiddenInfo">Your program reads from standard input (use <code>input()</code>) and prints the answer. Time limit: ${esc(p.timeLimit || 2)} s per test.</p>`;
+  updateWsStatus();
+  if (changed) {
+    const saved = (progress.get(id) || {}).code;
+    cm.setValue(typeof saved === 'string' && saved.length ? saved : (p.starter || ''));
+    cm.clearHistory && cm.clearHistory();
+    $('customIn').value = samples[0] ? samples[0].input : '';
+    lastRun = null; caseSel = 0;
+    renderCases(); $('c-result').innerHTML = '<p class="hint">Run your code to see results here.</p>';
+    selectCTab('cases');
+    loadTests(id);
+  }
+  setTimeout(() => cm.refresh(), 0);
+}
+function updateWsStatus() {
+  const st = (progress.get(curId) || {}).status, el = $('wsStatus'); if (!el) return;
+  el.className = 'st ' + (st || ''); el.textContent = st === 'solved' ? '✓ Solved' : st === 'attempted' ? '● Attempted' : '';
+}
+async function loadTests(id) {
+  if (!db) return null;
+  try {
+    const s = await db.doc('tests/' + id).get();
+    const h = s.exists && Array.isArray(s.data().hidden) ? s.data().hidden : [];
+    testsCache.set(id, h);
+    if (curId === id && $('hiddenInfo')) $('hiddenInfo').insertAdjacentHTML('beforeend', ` Submissions are also checked against ${h.length} hidden test${h.length === 1 ? '' : 's'}.`);
+    return h;
+  } catch (e) { return testsCache.get(id) || null; }
+}
+function renderCases() {
+  const p = problems.get(curId); if (!p) return;
+  const samples = p.samples || [];
+  if (!samples.length) { $('c-cases').innerHTML = '<p class="hint">This problem has no sample tests. Use Custom input to try your code.</p>'; return; }
+  const sel = Math.min(caseSel, samples.length - 1), s = samples[sel];
+  $('c-cases').innerHTML = `<div class="cases" role="tablist">${samples.map((_, i) => `<button class="case" type="button" data-i="${i}" aria-selected="${i === sel}">Case ${i + 1}</button>`).join('')}</div>
+    <div class="io"><div><div class="k">Input</div><pre class="mono">${esc(s.input)}</pre></div><div><div class="k">Expected output</div><pre class="mono">${esc(s.output)}</pre></div></div>`;
+}
+$('c-cases').addEventListener('click', e => { const b = e.target.closest('.case'); if (b) { caseSel = +b.dataset.i; renderCases(); } });
+function selectCTab(c) {
+  document.querySelectorAll('.ctab').forEach(b => b.setAttribute('aria-selected', b.dataset.c === c));
+  ['cases', 'custom', 'result'].forEach(k => $('c-' + k).hidden = k !== c);
+}
+let activeC = 'cases';
+document.querySelector('.ctabs').addEventListener('click', e => { const b = e.target.closest('.ctab'); if (b) { activeC = b.dataset.c; selectCTab(activeC); } });
+
+let codeT = 0;
+cm.on('change', () => { if (!curId) return; clearTimeout(codeT); const id = curId; codeT = setTimeout(() => saveProgress(id, { code: cm.getValue() }), 1500); });
+$('resetCode').addEventListener('click', () => {
+  const p = problems.get(curId); if (!p) return;
+  if ($('resetCode').dataset.arm !== '1') { $('resetCode').dataset.arm = '1'; $('resetCode').textContent = 'Click again to reset'; setTimeout(() => { $('resetCode').dataset.arm = ''; $('resetCode').textContent = 'Reset code'; }, 2500); return; }
+  $('resetCode').dataset.arm = ''; $('resetCode').textContent = 'Reset code';
+  cm.setValue(p.starter || ''); cm.focus();
+});
+
+function setBusy(b) { busy = b; $('runBtn').disabled = b; $('subBtn').disabled = b; }
+function resultShell(text) { $('c-result').innerHTML = `<p><span class="spin"></span>${esc(text)}</p><div class="bar"><i id="pbar"></i></div>`; selectCTab('result'); }
+
+async function runCode() {
+  if (busy || !curId) return;
+  const p = problems.get(curId); if (!p) return;
+  const code = cm.getValue(), tl = Math.max(1, +p.timeLimit || 2) * 1000;
+  setBusy(true);
+  const custom = activeC === 'custom';
+  resultShell(Runner.version ? 'Running…' : 'Starting Python (first run takes a few seconds)…');
+  try {
+    if (custom) {
+      const r = await Runner.run(code, $('customIn').value, tl);
+      const v = r.tle ? { v: 'Time Limit Exceeded', cls: 'warn' } : r.err ? { v: r.err.startsWith('SyntaxError') ? 'Syntax Error' : 'Runtime Error', cls: 'bad' } : { v: 'Finished', cls: 'ok' };
+      $('c-result').innerHTML = `<p class="verdict ${v.cls}">${v.v}</p><p class="vmeta">${r.tle ? `Stopped after ${tl / 1000} s` : `${Math.round(r.ms)} ms`} · custom input</p><div class="io">${ioBlocks({ input: $('customIn').value }, r, null)}</div>`;
+    } else {
+      const samples = p.samples || [];
+      if (!samples.length) { $('c-result').innerHTML = '<p class="hint">No sample tests. Use the Custom input tab.</p>'; return; }
+      const res = [];
+      for (let i = 0; i < samples.length; i++) { const r = await Runner.run(code, samples[i].input, tl); res.push({ s: samples[i], r, j: judge(r, samples[i].output) }); setBar((i + 1) / samples.length); }
+      lastRun = res; caseSel = Math.max(0, res.findIndex(x => !x.j.pass));
+      renderRun();
+      if (!(progress.get(curId) || {}).status) { saveProgress(curId, { status: 'attempted', code }); renderList(); updateWsStatus(); }
+    }
+  } catch (e) {
+    $('c-result').innerHTML = `<p class="verdict bad">Python couldn't start</p><p class="vmeta">${esc(e.message || e)}. Reload the page to try again.</p>`;
+  } finally { setBusy(false); selectCTab('result'); }
+}
+function setBar(f) { const b = $('pbar'); if (b) b.style.width = (f * 100) + '%'; }
+function ioBlocks(s, r, expected) {
+  return `<div><div class="k">Input</div><pre class="mono">${esc(s.input)}</pre></div>
+    ${r.tle ? '' : `<div><div class="k">Your output</div><pre class="mono">${esc(r.out) || '<span class="hint">(nothing printed)</span>'}</pre></div>`}
+    ${expected != null ? `<div><div class="k">Expected output</div><pre class="mono">${esc(expected)}</pre></div>` : ''}
+    ${r.err ? `<div><div class="k">Error</div><pre class="mono err">${esc(r.err)}</pre></div>` : ''}
+    ${r.stderr ? `<div><div class="k">Stderr</div><pre class="mono">${esc(r.stderr)}</pre></div>` : ''}
+    ${r.tle ? `<div><pre class="mono err">Your code ran longer than the time limit and was stopped. Check for infinite loops or a slow algorithm.</pre></div>` : ''}`;
+}
+function renderRun() {
+  const res = lastRun, ok = res.every(x => x.j.pass), first = res.find(x => !x.j.pass);
+  const v = ok ? { v: 'Accepted', cls: 'ok' } : first.j;
+  const sel = res[Math.min(caseSel, res.length - 1)];
+  $('c-result').innerHTML = `<p class="verdict ${v.cls}">${v.v}</p><p class="vmeta">${res.filter(x => x.j.pass).length}/${res.length} sample cases passed · ${Math.round(Math.max(...res.map(x => x.r.ms || 0)))} ms${ok ? ' · now try Submit' : ''}</p>
+    <div class="cases">${res.map((x, i) => `<button class="case ${x.j.pass ? 'pass' : 'fail'}" type="button" data-i="${i}" aria-selected="${x === sel}">${x.j.pass ? '✓' : '✗'} Case ${i + 1}</button>`).join('')}</div>
+    <div class="io">${ioBlocks(sel.s, sel.r, sel.s.output)}</div>`;
+}
+$('c-result').addEventListener('click', e => { const b = e.target.closest('.case'); if (b && lastRun) { caseSel = +b.dataset.i; renderRun(); } });
+
+async function submitCode() {
+  if (busy || !curId) return;
+  const id = curId, p = problems.get(id); if (!p) return;
+  const code = cm.getValue(), tl = Math.max(1, +p.timeLimit || 2) * 1000;
+  setBusy(true);
+  resultShell(Runner.version ? 'Judging your solution…' : 'Starting Python (first run takes a few seconds)…');
+  try {
+    let hidden = await loadTests(id);
+    if (hidden == null) hidden = testsCache.get(id) || [];
+    const all = (p.samples || []).map((s, i) => ({ ...s, label: `Sample ${i + 1}`, vis: true })).concat(hidden.map((h, i) => ({ ...h, label: `Hidden test ${i + 1}`, vis: false })));
+    if (!all.length) { $('c-result').innerHTML = '<p class="hint">This problem has no tests yet.</p>'; return; }
+    let fail = null, maxMs = 0, passed = 0;
+    for (let i = 0; i < all.length; i++) {
+      const t = all[i], r = await Runner.run(code, t.input, tl), j = judge(r, t.output);
+      maxMs = Math.max(maxMs, r.ms || 0); setBar((i + 1) / all.length);
+      if (!j.pass) { fail = { t, r, j, i }; break; }
+      passed++;
+    }
+    if (!fail) {
+      $('c-result').innerHTML = `<p class="verdict ok">Accepted</p><p class="vmeta">All ${all.length} tests passed · slowest test ${Math.round(maxMs)} ms</p><p>Nice work! Your solution passed every sample and hidden test.</p>`;
+      saveProgress(id, { status: 'solved', code, solvedAt: Date.now() });
+      toast('Accepted! Problem solved.');
+    } else {
+      const showIO = fail.t.vis || isAdmin;
+      $('c-result').innerHTML = `<p class="verdict ${fail.j.cls}">${fail.j.v}</p><p class="vmeta">${passed}/${all.length} tests passed · failed on ${esc(fail.t.label)}</p>
+        <div class="io">${showIO ? ioBlocks(fail.t, fail.r, fail.t.output) : `<div><pre class="mono">The input of hidden tests is kept secret. Think about edge cases: empty or very large values, negatives, duplicates, and speed on big inputs.</pre></div>${fail.r.err ? `<div><div class="k">Error</div><pre class="mono err">${esc(fail.r.err)}</pre></div>` : ''}${fail.r.tle ? `<div><pre class="mono err">Time limit exceeded. Your solution may be too slow for large inputs.</pre></div>` : ''}`}</div>`;
+      if ((progress.get(id) || {}).status !== 'solved') saveProgress(id, { status: 'attempted', code }); else saveProgress(id, { code });
+    }
+    renderList(); updateWsStatus();
+  } catch (e) {
+    $('c-result').innerHTML = `<p class="verdict bad">Python couldn't start</p><p class="vmeta">${esc(e.message || e)}. Reload the page to try again.</p>`;
+  } finally { setBusy(false); selectCTab('result'); }
+}
+$('runBtn').addEventListener('click', runCode);
+$('subBtn').addEventListener('click', submitCode);
+
+// splitter
+{
+  const sp = $('split'); let drag = false;
+  sp.addEventListener('pointerdown', e => { drag = true; sp.setPointerCapture(e.pointerId); });
+  sp.addEventListener('pointermove', e => { if (!drag) return; const w = $('view-ws').getBoundingClientRect(); const f = Math.min(70, Math.max(25, (e.clientX - w.left) / w.width * 100)); $('view-ws').style.setProperty('--left', f + '%'); });
+  sp.addEventListener('pointerup', () => { drag = false; cm.refresh(); });
+}
+
+/* ---------- admin ---------- */
+let edit = null;
+const blankQ = () => ({ id: null, title: '', difficulty: 'Easy', timeLimit: 2, tags: '', description: '', starter: '# Read input with input() and print your answer\n', samples: [{ input: '', output: '', explanation: '' }], hidden: [{ input: '', output: '' }] });
+
+function renderAdmin() {
+  $('adminConfigWarn').hidden = firebaseConfigured;
+  $('adminLoginForm').hidden = !firebaseConfigured || isAdmin;
+  $('adminBox').hidden = !firebaseConfigured || !isAdmin;
+  $('adminHeaderActions').hidden = !firebaseConfigured || !isAdmin;
+  if (!firebaseConfigured || !isAdmin) return;
+  $('seedBtn').hidden = order.length > 0;
+  $('aList').innerHTML = order.length ? order.map(id => { const p = problems.get(id); return `<div class="it${edit && edit.id === id ? ' on' : ''}"><button class="t" type="button" data-id="${esc(id)}">${esc(p.title)}</button><span class="diff ${esc(p.difficulty)}">${esc(p.difficulty)}</span></div>`; }).join('') : '<div class="it"><span class="hint">No questions yet. Fill in the form or click "Load starter questions".</span></div>';
+  if (!edit) loadForm(blankQ());
+}
+
+$('adminLoginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('adminPass').value;
+  const msg = $('loginMsg');
+  if (!pw) { msg.textContent = 'Enter your password.'; msg.className = 'msg bad'; return; }
+  $('loginBtn').disabled = true; msg.className = 'msg'; msg.textContent = 'Signing in…';
+  try {
+    await auth.signInWithEmailAndPassword(ADMIN_EMAIL, pw);
+    $('adminPass').value = '';
+    msg.textContent = '';
+    toast('Admin unlocked');
+  } catch (er) {
+    msg.className = 'msg bad';
+    msg.textContent = er && (er.code === 'auth/wrong-password' || er.code === 'auth/invalid-credential' || er.code === 'auth/user-not-found')
+      ? 'Incorrect admin password.'
+      : 'Sign-in failed: ' + (er.message || er);
+  } finally {
+    $('loginBtn').disabled = false;
+  }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  if (auth) await auth.signOut();
+  edit = null;
+  toast('Signed out');
+});
+
+const STARTER_PROBLEMS = [
+  {
+    id: 'sum-of-two-numbers',
+    p: {
+      title: 'Sum of Two Numbers',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Basics', 'Math'],
+      description: 'Given two integers `a` and `b` on separate lines, print their sum `a + b`.',
+      starter: 'a = int(input())\nb = int(input())\nprint(a + b)\n',
+      samples: [{ input: '3\n5', output: '8', explanation: '3 + 5 = 8' }]
+    },
+    hidden: [{ input: '0\n0', output: '0' }, { input: '-10\n25', output: '15' }, { input: '1000000\n2000000', output: '3000000' }]
+  },
+  {
+    id: 'reverse-words',
+    p: {
+      title: 'Reverse Words in a Sentence',
+      difficulty: 'Easy',
+      timeLimit: 2,
+      tags: ['Strings'],
+      description: 'Given a line of space-separated words, print the words in **reverse order** separated by single spaces.',
+      starter: 'words = input().split()\n# Print the reversed words\n',
+      samples: [{ input: 'hello world python', output: 'python world hello', explanation: 'Reversing word order gives python world hello.' }]
+    },
+    hidden: [{ input: 'one', output: 'one' }, { input: 'a b c d', output: 'd c b a' }]
+  },
+  {
+    id: 'two-sum-indices',
+    p: {
+      title: 'Two Sum Indices',
+      difficulty: 'Medium',
+      timeLimit: 2,
+      tags: ['Arrays', 'Hash Map'],
+      description: 'First line contains space-separated integers `nums`. Second line contains integer `target`.\n\nPrint the **0-based indices** `i j` (`i < j`) of the two numbers that add up to `target`. Assume exactly one solution exists.',
+      starter: 'nums = list(map(int, input().split()))\ntarget = int(input())\n',
+      samples: [{ input: '2 7 11 15\n9', output: '0 1', explanation: 'nums[0] + nums[1] == 2 + 7 == 9.' }]
+    },
+    hidden: [{ input: '3 2 4\n6', output: '1 2' }, { input: '3 3\n6', output: '0 1' }, { input: '-3 4 3 90\n0', output: '0 2' }]
+  }
+];
+
+$('seedBtn').addEventListener('click', async () => {
+  if (!db || !isAdmin) return;
+  $('seedBtn').disabled = true;
+  try {
+    const now = Date.now();
+    for (let i = 0; i < STARTER_PROBLEMS.length; i++) {
+      const item = STARTER_PROBLEMS[i];
+      await db.doc('tests/' + item.id).set({ hidden: item.hidden });
+      await db.doc('problems/' + item.id).set({ ...item.p, createdAt: now + i, updatedAt: now + i });
+    }
+    toast('Loaded 3 starter questions');
+  } catch (er) {
+    toast('Could not load starter questions: ' + (er.message || er));
+  } finally {
+    $('seedBtn').disabled = false;
+  }
+});
+
+async function loadForm(q) {
+  edit = q;
+  $('formTitle').textContent = q.id ? 'Edit question' : 'New question';
+  $('fTitle').value = q.title; $('fDiff').value = q.difficulty; $('fTl').value = q.timeLimit; $('fTags').value = q.tags;
+  $('fDesc').value = q.description; $('fStarter').value = q.starter; $('fRef').value = ''; $('refMsg').textContent = '';
+  $('viewQ').hidden = $('delQ').hidden = !q.id; $('formMsg').textContent = ''; $('formMsg').className = 'msg';
+  renderRows();
+  $('aList').querySelectorAll('.it').forEach(el => el.classList.toggle('on', !!q.id && el.querySelector('[data-id]') && el.querySelector('[data-id]').dataset.id === q.id));
+}
+function renderRows() {
+  const row = (t, i, kind) => `<div class="trow" data-k="${kind}" data-i="${i}">
+    <label>Input<textarea class="mono" data-f="input" spellcheck="false">${esc(t.input)}</textarea></label>
+    <label>Expected output<textarea class="mono" data-f="output" spellcheck="false">${esc(t.output)}</textarea></label>
+    <button class="btn sm danger" type="button" data-del="1" aria-label="Remove test">Remove</button>
+    ${kind === 's' ? `<label class="full">Explanation (optional)<textarea data-f="explanation" style="min-height:40px">${esc(t.explanation || '')}</textarea></label>` : ''}</div>`;
+  $('fSamples').innerHTML = edit.samples.map((t, i) => row(t, i, 's')).join('') || '<p class="hint" style="margin:0">No samples yet.</p>';
+  $('fHidden').innerHTML = edit.hidden.map((t, i) => row(t, i, 'h')).join('') || '<p class="hint" style="margin:0">No hidden tests yet.</p>';
+}
+['fSamples', 'fHidden'].forEach(box => {
+  $(box).addEventListener('input', e => { const ta = e.target.closest('textarea[data-f]'); if (!ta) return; const r = ta.closest('.trow'); (r.dataset.k === 's' ? edit.samples : edit.hidden)[+r.dataset.i][ta.dataset.f] = ta.value; });
+  $(box).addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const r = b.closest('.trow'); (r.dataset.k === 's' ? edit.samples : edit.hidden).splice(+r.dataset.i, 1); renderRows(); });
+});
+$('addSample').addEventListener('click', () => { edit.samples.push({ input: '', output: '', explanation: '' }); renderRows(); });
+$('addHidden').addEventListener('click', () => { edit.hidden.push({ input: '', output: '' }); renderRows(); });
+$('newQ').addEventListener('click', () => { loadForm(blankQ()); $('fTitle').focus(); });
+$('aList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const id = b.dataset.id, p = problems.get(id); if (!p) return;
+  let hidden = [];
+  try { const s = await db.doc('tests/' + id).get(); if (s.exists && Array.isArray(s.data().hidden)) hidden = s.data().hidden.map(h => ({ input: String(h.input ?? ''), output: String(h.output ?? '') })); } catch (er) {}
+  loadForm({ id, title: p.title || '', difficulty: p.difficulty || 'Easy', timeLimit: p.timeLimit || 2, tags: (p.tags || []).join(', '), description: p.description || '', starter: p.starter || '',
+    samples: (p.samples || []).map(s => ({ input: String(s.input ?? ''), output: String(s.output ?? ''), explanation: String(s.explanation ?? '') })), hidden });
+  if (matchMedia('(max-width:900px)').matches) $('qForm').scrollIntoView({ behavior: 'smooth' });
+});
+$('fillOut').addEventListener('click', async () => {
+  const ref = $('fRef').value; const msg = $('refMsg');
+  if (!ref.trim()) { msg.textContent = 'Paste a reference solution first.'; msg.className = 'msg bad'; return; }
+  const all = [...edit.samples.map((t, i) => ({ t, label: `Sample ${i + 1}` })), ...edit.hidden.map((t, i) => ({ t, label: `Hidden ${i + 1}` }))];
+  if (!all.length) { msg.textContent = 'Add some test inputs first.'; msg.className = 'msg bad'; return; }
+  $('fillOut').disabled = true; msg.className = 'msg'; msg.innerHTML = '<span class="spin"></span>Running reference solution…';
+  const tl = Math.max(1, +$('fTl').value || 2) * 1000 * 3;
+  const errs = [];
+  try {
+    for (const { t, label } of all) {
+      const r = await Runner.run(ref, t.input, tl);
+      if (r.tle) errs.push(`${label}: time limit`); else if (r.err) errs.push(`${label}: ${r.err.split('\n').pop()}`); else t.output = norm(r.out);
+    }
+    renderRows();
+    msg.textContent = errs.length ? `Filled the rest, but: ${errs.join('; ')}` : `Filled ${all.length} expected outputs.`; msg.className = 'msg ' + (errs.length ? 'bad' : 'ok');
+  } catch (e) { msg.textContent = "Python couldn't start: " + (e.message || e); msg.className = 'msg bad'; }
+  finally { $('fillOut').disabled = false; }
+});
+const slug = t => (String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'question');
+$('qForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('formMsg'); msg.className = 'msg bad';
+  const title = $('fTitle').value.trim(), desc = $('fDesc').value.trim();
+  if (!title) { msg.textContent = 'Please add a title.'; $('fTitle').focus(); return; }
+  if (!desc) { msg.textContent = 'Please add a description.'; $('fDesc').focus(); return; }
+  const samples = edit.samples.filter(t => t.input.trim() || t.output.trim());
+  const hidden = edit.hidden.filter(t => t.input.trim() || t.output.trim());
+  if (!samples.length) { msg.textContent = 'Add at least one sample test case.'; return; }
+  const noOut = [...samples, ...hidden].filter(t => !t.output.trim()).length;
+  if (noOut) { msg.textContent = `${noOut} test${noOut > 1 ? 's have' : ' has'} no expected output. Fill them in or use the reference solution.`; return; }
+  let id = edit.id;
+  if (!id) { id = slug(title); let n = 2; while (problems.has(id)) id = slug(title) + '-' + n++; }
+  const now = Date.now(), old = problems.get(id);
+  const pdoc = {
+    title, difficulty: $('fDiff').value, timeLimit: Math.min(15, Math.max(1, +$('fTl').value || 2)),
+    tags: $('fTags').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 8),
+    description: desc, starter: $('fStarter').value,
+    samples: samples.map(t => ({ input: t.input, output: norm(t.output), explanation: (t.explanation || '').trim() })),
+    createdAt: old && old.createdAt ? old.createdAt : now, updatedAt: now
+  };
+  const tdoc = { hidden: hidden.map(t => ({ input: t.input, output: norm(t.output) })) };
+  const size = JSON.stringify(tdoc).length;
+  if (size > 240000) { msg.textContent = `The hidden tests are too large to store (${Math.round(size / 1024)} KB, limit about 240 KB). Use fewer or smaller tests.`; return; }
+  $('saveQ').disabled = true; msg.className = 'msg'; msg.innerHTML = '<span class="spin"></span>Saving…';
+  try {
+    await db.doc('tests/' + id).set(tdoc);
+    await db.doc('problems/' + id).set(pdoc);
+    testsCache.set(id, tdoc.hidden);
+    edit.id = id; $('viewQ').hidden = $('delQ').hidden = false; $('formTitle').textContent = 'Edit question';
+    msg.textContent = 'Saved. Students can see it now.'; msg.className = 'msg ok';
+    toast('Question saved');
+  } catch (er) {
+    msg.className = 'msg bad';
+    msg.textContent = er && er.code === 'permission-denied' ? "Couldn't save: admin session expired or Firestore rules rejected write." : "Couldn't save right now. Please try again.";
+  } finally { $('saveQ').disabled = false; }
+});
+$('viewQ').addEventListener('click', () => { if (edit && edit.id) location.hash = 'p-' + edit.id; });
+$('delQ').addEventListener('click', async () => {
+  const b = $('delQ');
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Click again to delete'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Delete'; }, 3000); return; }
+  b.dataset.arm = ''; b.textContent = 'Delete';
+  const id = edit.id; if (!id) return;
+  try { await db.doc('problems/' + id).delete(); await db.doc('tests/' + id).delete(); toast('Question deleted'); loadForm(blankQ()); }
+  catch (er) { $('formMsg').textContent = "Couldn't delete right now."; $('formMsg').className = 'msg bad'; }
+});
+
+/* ---------- routing ---------- */
+function onProblemsChanged() {
+  renderList();
+  const h = location.hash.slice(1);
+  if (h.startsWith('p-')) openProblem(h.slice(2));
+  if (h === 'admin') renderAdmin();
+}
+function route() {
+  const h = location.hash.slice(1);
+  const v = h.startsWith('p-') ? 'ws' : h === 'admin' ? 'admin' : 'list';
+  ['list', 'ws', 'admin'].forEach(k => $('view-' + k).classList.toggle('on', k === v));
+  $('navList').classList.toggle('on', v !== 'admin'); $('navAdmin').classList.toggle('on', v === 'admin');
+  if (v === 'list') renderList();
+  if (v === 'ws') openProblem(h.slice(2));
+  if (v === 'admin') renderAdmin();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+initData();
+}
+</script>
+</body>
+</html>
